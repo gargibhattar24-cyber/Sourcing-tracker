@@ -66,7 +66,7 @@ The importer recognises the column names factories actually use, such as `PO No.
 
 ## Claude MCP server
 
-The server has 13 tools and 1 prompt:
+The MCP server has 13 tools and 1 prompt:
 
 - `get_dashboard`, `list_orders`, `get_order`
 - `list_changes`, `raise_change`, `respond_to_change`
@@ -78,7 +78,22 @@ The server has 13 tools and 1 prompt:
 
 Claude never writes imported data directly. It previews the changes, the person approves specific lines, and only those are applied.
 
-### Connect it to Claude Desktop
+The same tools are available in two ways:
+
+- **Public (remote):** the deployed app serves them at `https://<your-app>.onrender.com/mcp` (Streamable HTTP, no login). `preview_import_file` is left out there because it reads files on the user's own computer, so the public server has 12 tools.
+- **Local (stdio):** `mcp/src/index.js`, for Claude Desktop, with all 13 tools.
+
+The tools are defined once in `mcp/src/tools.js`. `mcp/src/http.js` is the HTTP transport mounted by the backend, and `backend/package.json` installs the `mcp/` dependencies on `npm install` (postinstall) so Render picks them up.
+
+### Connect the public server to Claude
+
+1. In Claude, open Settings → Connectors → **Add custom connector**.
+2. Name it "Sourcing Desk" and set the URL to `https://sourcing-desk-ang3.onrender.com/mcp`. Leave authentication empty.
+3. Enable the connector in a chat from the tools menu and try the prompts below.
+
+The public server has no login and uses seeded demo data, which resets whenever the service restarts (`RESEED_ON_START=true`).
+
+### Connect the local server to Claude Desktop
 
 1. `cd mcp && npm install`
 2. Open Claude Desktop → Settings → Developer → Edit Config. Paste the block from `mcp/claude_desktop_config.example.json` and fix two things:
