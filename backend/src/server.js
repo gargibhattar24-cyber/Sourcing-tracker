@@ -54,11 +54,31 @@ app.post('/api/import/preview', upload.single('file'), wrap((req) => {
 app.post('/api/import/apply', wrap((req) => importer.apply(req.body || {})));
 app.post('/api/reset', wrap(() => { store.reset(); return { ok: true, seededAt: store.get().meta.seededAt }; }));
 
+// Public MCP endpoint: https://<this app>/mcp (Streamable HTTP, no login).
+// The tools live in ../../mcp/src (ES modules), shared with the local stdio server,
+// and call this same API over loopback.
+const PORT = process.env.PORT || 4000;
+let mcpHandler;
+app.all('/mcp', async (req, res) => {
+  try {
+    if (!mcpHandler) {
+      const { createMcpHandler } = await import('../../mcp/src/http.js');
+      mcpHandler = createMcpHandler({
+        apiUrl: process.env.MCP_API_URL || `http://127.0.0.1:${PORT}`,
+        actor: process.env.MCP_ACTOR || 'Claude (Sourcing Desk connector)',
+      });
+    }
+    await mcpHandler(req, res);
+  } catch (e) {
+    console.error('MCP endpoint unavailable:', e);
+    if (!res.headersSent) res.status(500).json({ jsonrpc: '2.0', error: { code: -32603, message: 'MCP server failed to start: ' + e.message }, id: null });
+  }
+});
+
 // Serve the built frontend and the sample sheet from the same origin (one deploy, one URL).
 app.use('/sample', express.static(path.join(__dirname, '..', '..', 'sample-data')));
 app.use(express.static(path.join(__dirname, '..', '..', 'frontend', 'dist')));
 app.get('/', (req, res) => res.status(404).send('Frontend not built yet. Run: cd frontend && npm install && npm run build'));
 
-const PORT = process.env.PORT || 4000;
 if (require.main === module) app.listen(PORT, () => console.log(`Sourcing Desk API on http://localhost:${PORT} (today = ${today()})`));
 module.exports = app;
