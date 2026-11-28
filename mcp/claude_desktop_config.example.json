@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "sourcing-desk": {
+      "command": "node",
+      "args": ["/ABSOLUTE/PATH/TO/sourcing-desk/mcp/src/index.js"],
+      "env": {
+        "SOURCING_API_URL": "https://YOUR-API.onrender.com",
+        "SOURCING_USER": "Your name (Sourcing team)"
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: sourcing-desk
+    runtime: node
+    plan: free
+    buildCommand: cd frontend && npm install && npm run build && cd ../backend && npm install
+    startCommand: cd backend && npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: RESEED_ON_START
+        value: "true"
+      - key: APP_TZ
+        value: Asia/Kolkata
+      - key: NODE_VERSION
+        value: "20"

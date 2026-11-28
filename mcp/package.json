@@ -1,0 +1,20 @@
+{
+  "name": "sourcing-desk-mcp",
+  "version": "1.0.0",
+  "description": "Claude MCP server for the Sourcing Desk dashboard",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "xlsx": "^0.18.5",
+    "zod": "^4.6.7"
+  },
+  "type": "module",
+  "bin": {
+    "sourcing-desk-mcp": "src/index.js"
+  }
+}
